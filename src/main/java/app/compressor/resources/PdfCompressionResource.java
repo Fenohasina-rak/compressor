@@ -2,14 +2,11 @@ package app.compressor.resources;
 
 import app.compressor.interfaces.CompressionConfig;
 import app.compressor.service.PdfCompressionEngine;
+import io.quarkus.security.Authenticated;
 import io.smallrye.common.annotation.Blocking;
 import jakarta.annotation.PostConstruct;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.jboss.logging.Logger;
@@ -23,7 +20,7 @@ import java.nio.file.Files;
 import java.util.Locale;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
-
+@Authenticated
 @Path("/api/pdf")
 public class PdfCompressionResource {
 
@@ -44,7 +41,6 @@ public class PdfCompressionResource {
         permits = new Semaphore(Math.max(1, config.maxConcurrent()), true);
     }
 
-    /** Raw body variant: {@code Content-Type: application/pdf}. */
     @POST
     @Path("/compress")
     @Consumes(PDF)
@@ -68,7 +64,7 @@ public class PdfCompressionResource {
         }
     }
 
-    /** Multipart variant: part {@code file} must be a *.pdf. */
+
     @POST
     @Path("/compress")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
